@@ -1,5 +1,10 @@
 FROM python:3.11-slim
 
+LABEL org.opencontainers.image.source="https://github.com/Oat-Milky-desu/dlsite-audio-tagger"
+LABEL org.opencontainers.image.description="DLsite Audio Tagger - Auto-tag audio files with DLsite metadata"
+LABEL org.opencontainers.image.licenses="MIT"
+LABEL org.opencontainers.image.url="https://github.com/Oat-Milky-desu/dlsite-audio-tagger"
+
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y \
