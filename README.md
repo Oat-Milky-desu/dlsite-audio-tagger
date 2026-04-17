@@ -1,6 +1,28 @@
 # DLsite音频标签管理器
 
+[![Docker Image](https://img.shields.io/badge/ghcr.io-dlsite--audio--tagger-blue?logo=docker)](https://github.com/Oat-Milky-desu/dlsite-audio-tagger/pkgs/container/dlsite-audio-tagger)
+[![GitHub release](https://img.shields.io/github/v/release/Oat-Milky-desu/dlsite-audio-tagger)](https://github.com/Oat-Milky-desu/dlsite-audio-tagger/releases)
+[![License](https://img.shields.io/github/license/Oat-Milky-desu/dlsite-audio-tagger)](LICENSE)
+
 自动为DLsite音声作品添加元数据标签的Docker应用。
+
+## 🚀 快速开始
+
+```bash
+# 拉取镜像
+docker pull ghcr.io/Oat-Milky-desu/dlsite-audio-tagger:latest
+
+# 复制配置模板
+cp config/config.yaml.example config/config.yaml
+
+# 编辑配置（添加你的 OpenAI API 密钥）
+nano config/config.yaml
+
+# 启动服务
+docker-compose up -d
+```
+
+访问 http://localhost:8080
 
 ## 功能特性
 
@@ -76,8 +98,37 @@ supported_formats:
 
 ### 2. 运行
 
+#### 方法一：使用预构建镜像（推荐）
+
+创建 `docker-compose.yml`：
+
+```yaml
+version: '3.8'
+
+services:
+  dlsite-tagger:
+    image: ghcr.io/Oat-Milky-desu/dlsite-audio-tagger:latest
+    container_name: dlsite-audio-tagger
+    ports:
+      - "8080:8000"
+    volumes:
+      - ./data/audio:/app/data/audio
+      - ./config:/app/config
+    environment:
+      - CONFIG_PATH=/app/config/config.yaml
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+```
+
+启动服务：
 ```bash
 docker-compose up -d
+```
+
+#### 方法二：本地构建
+
+```bash
+docker-compose -f docker-compose.yml up -d --build
 ```
 
 ### 3. 访问
