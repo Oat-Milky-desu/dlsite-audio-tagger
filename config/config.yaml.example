@@ -1,0 +1,25 @@
+# AI翻译配置
+translation:
+  enabled: true
+  api_url: "https://api.openai.com/v1/chat/completions"
+  api_key: "your-api-key-here"  # 请替换为您的 OpenAI API 密钥
+  model: "gpt-3.5-turbo"
+  prompt: "将以下日文标题翻译成中文，保持简洁："
+
+# 文件监控配置
+watcher:
+  enabled: true
+  interval: 5  # 扫描间隔（秒）
+
+# 音频目录
+audio_dir: "/app/data/audio"
+
+# 支持的音频格式
+supported_formats:
+  - ".mp3"
+  - ".flac"
+  - ".m4a"
+  - ".wav"
+  - ".ogg"
+  - ".wma"
+  - ".aac"

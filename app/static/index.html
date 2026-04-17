@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DLsite Audio Tagger</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        .file-list {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .file-item {
+            border-bottom: 1px solid #eee;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 20px;
+            align-items: start;
+        }
+        
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        
+        .file-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-top: 5px;
+        }
+        
+        .status-pending { background: #ffc107; }
+        .status-success { background: #28a745; }
+        .status-error { background: #dc3545; }
+        
+        .file-info h3 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .file-meta {
+            font-size: 13px;
+            color: #666;
+            margin-top: 8px;
+        }
+        
+        .file-meta span {
+            display: inline-block;
+            margin-right: 15px;
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h2 {
+            font-size: 20px;
+            color: #333;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        .empty-state h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .empty-state p {
+            color: #666;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 2000;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>DLsite Audio Tagger</h1>
+            <p class="subtitle">自动为DLsite音声作品添加元数据标签</p>
+            <div class="actions">
+                <button class="btn-primary" onclick="scanFiles()">
+                    扫描文件夹
+                </button>
+                <button class="btn-secondary" onclick="showConfig()">
+                    配置设置
+                </button>
+            </div>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalFiles">0</div>
+                <div class="stat-label">音频文件</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="processedFiles">0</div>
+                <div class="stat-label">已处理</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pendingFiles">0</div>
+                <div class="stat-label">待处理</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="errorFiles">0</div>
+                <div class="stat-label">错误</div>
+            </div>
+        </div>
+        
+        <div class="file-list" id="fileList">
+            <div class="loading">加载中...</div>
+        </div>
+    </div>
+    
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>编辑音频信息</h2>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editFileId">
+                <div class="form-group">
+                    <label>文件名</label>
+                    <input type="text" id="editFilename" readonly>
+                </div>
+                <div class="form-group">
+                    <label>RJ号</label>
+                    <input type="text" id="editRjCode" readonly>
+                </div>
+                <div class="form-group">
+                    <label>日文原标题</label>
+                    <input type="text" id="editOriginalTitle">
+                </div>
+                <div class="form-group">
+                    <label>翻译标题</label>
+                    <input type="text" id="editTranslatedTitle">
+                </div>
+                <div class="form-group">
+                    <label>歌手/声优</label>
+                    <input type="text" id="editArtist">
+                </div>
+                <div class="form-group">
+                    <label>专辑</label>
+                    <input type="text" id="editAlbum">
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn-primary">保存</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="modal" id="configModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>配置设置</h2>
+                <button class="close-btn" onclick="closeConfigModal()">&times;</button>
+            </div>
+            <form id="configForm">
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="configTranslationEnabled"> 启用AI翻译
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>API URL</label>
+                    <input type="text" id="configApiUrl" placeholder="https://api.openai.com/v1/chat/completions">
+                </div>
+                <div class="form-group">
+                    <label>API Key</label>
+                    <input type="password" id="configApiKey" placeholder="输入API密钥">
+                </div>
+                <div class="form-group">
+                    <label>模型</label>
+                    <input type="text" id="configModel" placeholder="gpt-3.5-turbo">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="configWatcherEnabled"> 启用文件监控
+                    </label>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn-primary">保存配置</button>
+                    <button type="button" class="btn-secondary" onclick="closeConfigModal()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast"></div>
+    
+    <script>
+        let files = [];
+        
+        async function loadFiles() {
+            try {
+                const response = await fetch('/api/files');
+                files = await response.json();
+                updateStats();
+                renderFiles();
+            } catch (error) {
+                showToast('加载文件失败: ' + error.message, 'error');
+            }
+        }
+        
+        function updateStats() {
+            document.getElementById('totalFiles').textContent = files.length;
+            document.getElementById('processedFiles').textContent = 
+                files.filter(f => f.processed).length;
+            document.getElementById('pendingFiles').textContent = 
+                files.filter(f => !f.processed && !f.error).length;
+            document.getElementById('errorFiles').textContent = 
+                files.filter(f => f.error).length;
+        }
+        
+        function renderFiles() {
+            const container = document.getElementById('fileList');
+            
+            if (files.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎵</div>
+                        <h3>暂无音频文件</h3>
+                        <p>将音频文件放入 ./data/audio 文件夹，或点击"扫描文件夹"</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = files.map(file => {
+                let statusClass = 'status-pending';
+                if (file.processed) statusClass = 'status-success';
+                if (file.error) statusClass = 'status-error';
+                
+                return `
+                    <div class="file-item">
+                        <div class="file-status ${statusClass}"></div>
+                        <div class="file-info">
+                            <h3>${file.translated_title || file.original_title || file.filename}</h3>
+                            <div class="file-meta">
+                                ${file.rj_code ? `<span>RJ: ${file.rj_code}</span>` : ''}
+                                ${file.artist ? `<span>声优: ${file.artist}</span>` : ''}
+                                ${file.circle ? `<span>社团: ${file.circle}</span>` : ''}
+                            </div>
+                            ${file.error ? `<div class="file-meta" style="color: #dc3545;">错误: ${file.error}</div>` : ''}
+                        </div>
+                        <div class="file-actions">
+                            <button class="btn-secondary btn-small" onclick="editFile('${file.id}')">编辑</button>
+                            ${!file.processed ? `<button class="btn-primary btn-small" onclick="processFile('${file.id}')">处理</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function editFile(fileId) {
+            const file = files.find(f => f.id === fileId);
+            if (!file) return;
+            
+            document.getElementById('editFileId').value = file.id;
+            document.getElementById('editFilename').value = file.filename;
+            document.getElementById('editRjCode').value = file.rj_code || '';
+            document.getElementById('editOriginalTitle').value = file.original_title || '';
+            document.getElementById('editTranslatedTitle').value = file.translated_title || '';
+            document.getElementById('editArtist').value = file.artist || '';
+            document.getElementById('editAlbum').value = file.album || '';
+            
+            document.getElementById('editModal').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('active');
+        }
+        
+        async function processFile(fileId) {
+            try {
+                const response = await fetch(`/api/process/${fileId}`, {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('处理已开始');
+                    setTimeout(loadFiles, 3000);
+                } else {
+                    showToast('处理失败: ' + result.message, 'error');
+                }
+            } catch (error) {
+                showToast('处理失败: ' + error.message, 'error');
+            }
+        }
+        
+        async function scanFiles() {
+            try {
+                showToast('正在扫描文件夹...');
+                const response = await fetch('/api/scan', {
+                    method: 'POST'
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast(`已扫描 ${result.count} 个文件`);
+                    setTimeout(loadFiles, 2000);
+                } else {
+                    showToast('扫描失败: ' + result.message, 'error');
+                }
+            } catch (error) {
+                showToast('扫描失败: ' + error.message, 'error');
+            }
+        }
+        
+        async function showConfig() {
+            try {
+                const response = await fetch('/api/config');
+                const config = await response.json();
+                
+                document.getElementById('configTranslationEnabled').checked = config.translation_enabled;
+                document.getElementById('configApiUrl').value = config.translation_api_url || '';
+                document.getElementById('configApiKey').value = config.translation_api_key || '';
+                document.getElementById('configModel').value = config.translation_model || '';
+                document.getElementById('configWatcherEnabled').checked = config.watcher_enabled;
+                
+                document.getElementById('configModal').classList.add('active');
+            } catch (error) {
+                showToast('加载配置失败: ' + error.message, 'error');
+            }
+        }
+        
+        function closeConfigModal() {
+            document.getElementById('configModal').classList.remove('active');
+        }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.background = type === 'error' ? '#dc3545' : '#333';
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const fileId = document.getElementById('editFileId').value;
+            const data = {
+                original_title: document.getElementById('editOriginalTitle').value,
+                translated_title: document.getElementById('editTranslatedTitle').value,
+                artist: document.getElementById('editArtist').value,
+                album: document.getElementById('editAlbum').value
+            };
+            
+            try {
+                const response = await fetch(`/api/files/${fileId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    showToast('保存成功');
+                    closeModal();
+                    loadFiles();
+                } else {
+                    showToast('保存失败', 'error');
+                }
+            } catch (error) {
+                showToast('保存失败: ' + error.message, 'error');
+            }
+        });
+        
+        document.getElementById('configForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                translation_enabled: document.getElementById('configTranslationEnabled').checked,
+                translation_api_url: document.getElementById('configApiUrl').value,
+                translation_api_key: document.getElementById('configApiKey').value,
+                translation_model: document.getElementById('configModel').value,
+                watcher_enabled: document.getElementById('configWatcherEnabled').checked
+            };
+            
+            try {
+                const response = await fetch('/api/config', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (response.ok) {
+                    showToast('配置保存成功');
+                    closeConfigModal();
+                } else {
+                    showToast('保存失败', 'error');
+                }
+            } catch (error) {
+                showToast('保存失败: ' + error.message, 'error');
+            }
+        });
+        
+        // 页面加载时获取文件列表
+        loadFiles();
+        
+        // 每10秒自动刷新
+        setInterval(loadFiles, 10000);
+    </script>
+</body>
+</html>
